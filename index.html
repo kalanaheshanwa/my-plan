@@ -368,6 +368,29 @@
   if (!S) S = JSON.parse(JSON.stringify(defaults));
   for (var k in defaults) if (S[k] === undefined) S[k] = JSON.parse(JSON.stringify(defaults[k]));
 
+  // One-time task packs added by updates (each is added once, then never again)
+  var PACKS = {
+    "vending-br-2026-12": [
+      "Pick a business name + 2 backup names (check none are already registered)",
+      "Call the business advisor - ask what documents, fee and time the BR needs",
+      "Meet the Grama Niladhari - get the certificate for the business address",
+      "Collect BR documents - NIC copies, GN certificate, filled BR form, address proof",
+      "Submit BR application at the Divisional Secretariat office and pay the fee",
+      "Collect the BR certificate",
+      "Open a business current account - take BR certificate, NIC and proof of address",
+      "Prepare the business CV / profile for Arogya Hospital",
+      "Send the CV and BR copy to Arogya Hospital and confirm the machine location"
+    ]
+  };
+  S.packs = S.packs || [];
+  Object.keys(PACKS).forEach(function (k) {
+    if (S.packs.indexOf(k) > -1) return;
+    S.todos = S.todos.filter(function (t) { return !/^(Tick me off|Add your real tasks|Hover a task)/.test(t.text); });
+    PACKS[k].forEach(function (t) { S.todos.push({ id: uid(), text: t }); });
+    S.packs.push(k);
+    localStorage.setItem(KEY, JSON.stringify(S));
+  });
+
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { toast("Storage full. Try a smaller photo."); }
