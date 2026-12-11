@@ -503,6 +503,15 @@
     e.preventDefault(); var v = $("todoInput").value.trim(); if (!v) return;
     S.todos.push({ id: uid(), text: v }); $("todoInput").value = ""; save(); renderTodos();
   });
+  // Paste a multi-line list: each line becomes its own task, in order
+  $("todoInput").addEventListener("paste", function (e) {
+    var txt = (e.clipboardData || window.clipboardData).getData("text");
+    var lines = txt.split(/\r?\n/).map(function (l) { return l.replace(/^\s*(\d+[.)]|[-*•]|\[ ?\])\s*/, "").trim(); }).filter(Boolean);
+    if (lines.length < 2) return;
+    e.preventDefault();
+    lines.forEach(function (l) { S.todos.push({ id: uid(), text: l }); });
+    save(); renderTodos(); toast(lines.length + " tasks added");
+  });
 
   function renderDone() {
     var d = doneToday();
